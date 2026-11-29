@@ -197,15 +197,41 @@ def render_explore_page():
 
     # A date-seeded generator picks a random medicine but keeps it stable
     # throughout the day, including when Streamlit reruns the page.
-    daily_drug = random.Random(date.today().isoformat()).choice(DRUGS)
-    with st.container(border=True):
-        st.caption(f"DRUG OF THE DAY · {date.today():%A, %B %d}")
-        st.subheader(daily_drug["generic_name"])
-        st.write(daily_drug["class_name"])
-        st.write(daily_drug["clinical_pearls"][0])
-        if st.button("Explore today's medicine", key="daily_drug_button"):
-            st.session_state.drug_search = daily_drug["generic_name"]
-            st.rerun()
+    
+daily_drug = random.Random(date.today().isoformat()).choice(DRUGS)
+
+with st.container(border=True):
+    st.markdown("""
+    <div style="
+        background: linear-gradient(120deg, #E7F4F5, #DCEBFA);
+        padding: 22px;
+        border-radius: 14px;
+        margin-bottom: 12px;
+    ">
+        <div style="font-size: 13px; color: #087E8B;
+                    font-weight: bold; letter-spacing: 1px;">
+            ✦ TODAY'S FEATURED MEDICINE
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.caption(f"📅 {date.today():%A, %B %d}")
+    st.title(f"💊 {daily_drug['generic_name']}")
+    st.markdown(f"**{daily_drug['class_name']}**")
+
+    st.markdown("---")
+
+    st.markdown("#### 🧠 Clinical Pearl")
+    st.info(daily_drug["clinical_pearls"][0])
+
+    if st.button(
+        "Explore medicine →",
+        key="daily_drug_button",
+        use_container_width=True
+    ):
+        st.session_state.drug_search = daily_drug["generic_name"]
+        st.rerun()
+
 
     st.markdown("### Search the medicine library")
     search_text = st.text_input(
