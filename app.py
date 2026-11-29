@@ -232,8 +232,7 @@ with st.container(border=True):
         st.session_state.drug_search = daily_drug["generic_name"]
         st.rerun()
 
-
-st.markdown("### Search the medicine library")
+    st.markdown("### Search the medicine library")
     search_text = st.text_input(
         "Search by generic name",
         placeholder="Try metformin or salbutamol",
