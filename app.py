@@ -168,8 +168,26 @@ def start_new_quiz():
 
 
 def render_explore_page():
-    st.title("PharmaNova")
-    st.caption("Learn Pharmacology • Explore Medicines • Test Your Knowledge")
+    st.markdown("""
+<div style="
+    background: linear-gradient(120deg, #102F50, #087E8B);
+    padding: 30px;
+    border-radius: 18px;
+    color: white;
+    margin-bottom: 24px;
+">
+    <div style="font-size: 42px;">💊</div>
+    <h1 style="color: white; margin: 8px 0; padding:0;">
+        PharmaNova
+    </h1>
+    <p style="font-size: 17px; margin: 0;">
+        Learn. Explore. Excel.
+    </p>
+    <p style="color: #C8E7EF; margin-bottom: 0;">
+        Your pharmacology learning companion.
+    </p>
+</div>
+""", unsafe_allow_html=True)
     st.markdown(
         '<div class="safety-note"><strong>Educational resource only.</strong> '
         "This app is not a medical advice tool. It does not provide "
