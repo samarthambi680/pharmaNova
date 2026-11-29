@@ -299,7 +299,7 @@ with st.container(border=True):
 
     if not matches:
         st.info("No matching medicines. Try another generic name.")
-        return
+        
 
     selected_name = st.selectbox(
         "Matching medicines",
