@@ -196,40 +196,98 @@ def render_explore_page():
     )
 
     # A date-seeded generator picks a random medicine but keeps it stable
-    # throughout the day, including when Streamlit reruns the page.
-    daily_drug = random.Random(date.today().isoformat()).choice(DRUGS)
+    
+# DAILY PHARMACOLOGY LAB
+daily_drug = random.Random(date.today().isoformat()).choice(DRUGS)
 
-    with st.container(border=True):
-        st.markdown("""
-<div style="
-    background: linear-gradient(120deg, #E7F4F5, #DCEBFA);
-    padding: 22px;
-    border-radius: 14px;
-    margin-bottom: 12px;
-">
-    <div style="font-size: 13px; color: #087E8B;
-                font-weight: bold; letter-spacing: 1px;">
-        ✦ TODAY'S FEATURED MEDICINE
+recall_key = f"daily_recall_{daily_drug['generic_name']}"
+
+with st.container(border=True):
+
+    st.markdown("""
+    <div style="
+        background: linear-gradient(120deg, #102F50, #087E8B);
+        padding: 22px;
+        border-radius: 14px;
+        color: white;
+    ">
+        <div style="font-size: 13px; letter-spacing: 2px;">
+            ✦ PHARMANOVA DAILY LEARNING
+        </div>
+        <h2 style="color: white; margin-bottom: 4px;">
+            Daily Pharmacology Lab
+        </h2>
+        <p style="margin: 0; color: #D5F0F2;">
+            One medicine. Four ways to learn.
+        </p>
     </div>
-</div>
-""", unsafe_allow_html=True)
+    """, unsafe_allow_html=True)
 
-        st.caption(f"📅 {date.today():%A, %B %d}")
-        st.title(f"💊 {daily_drug['generic_name']}")
-        st.markdown(f"**{daily_drug['class_name']}**")
+    st.caption(f"📅 {date.today():%A, %B %d}")
 
-        st.markdown("---")
+    st.title(f"💊 {daily_drug['generic_name']}")
+    st.markdown(f"**{daily_drug['class_name']}**")
 
-        st.markdown("#### 🧠 Clinical Pearl")
+    st.divider()
+
+    mechanism_tab, uses_tab, safety_tab, recall_tab = st.tabs([
+        "🧬 Mechanism",
+        "🎯 Uses",
+        "⚠️ Safety",
+        "🧠 Recall"
+    ])
+
+    with mechanism_tab:
+        st.markdown("### How does it work?")
+        st.write(daily_drug["mechanism"])
+
+        st.markdown("### Clinical Pearl")
         st.info(daily_drug["clinical_pearls"][0])
 
+    with uses_tab:
+        st.markdown("### Therapeutic Uses")
+        render_bullet_list(daily_drug["therapeutic_uses"])
+
+    with safety_tab:
+        st.markdown("### Adverse Effects")
+        render_bullet_list(daily_drug["adverse_effects"])
+
+        st.markdown("### Important Precautions")
+        render_bullet_list(daily_drug["precautions"])
+
+    with recall_tab:
+        st.markdown("### Test your understanding")
+
+        st.write(
+            "Before revealing the answer, try explaining "
+            "the mechanism of action in your own words."
+        )
+
+        revealed = st.session_state.get(recall_key, False)
+
         if st.button(
-            "Explore medicine →",
-            key="daily_drug_button",
+            "Hide answer" if revealed else "Reveal mechanism",
+            key=f"daily_reveal_{daily_drug['generic_name']}",
             use_container_width=True
         ):
-            st.session_state.drug_search = daily_drug["generic_name"]
+            st.session_state[recall_key] = not revealed
             st.rerun()
+
+        if st.session_state.get(recall_key, False):
+            st.success(daily_drug["mechanism"])
+        else:
+            st.caption("🔒 Answer hidden. Try recalling it first.")
+
+    st.divider()
+
+    if st.button(
+        "Explore complete medicine profile →",
+        key="daily_drug_button",
+        use_container_width=True
+    ):
+        st.session_state.drug_search = daily_drug["generic_name"]
+        st.rerun()
+
 
     st.markdown("### Search the medicine library")
     search_text = st.text_input(
