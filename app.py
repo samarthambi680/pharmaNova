@@ -60,6 +60,28 @@ st.markdown(
 )
 
 
+# MAIN PHARMANOVA BRANDING
+st.markdown("""
+<div style="
+    background: linear-gradient(120deg, #102F50, #087E8B);
+    padding: 28px;
+    border-radius: 18px;
+    color: white;
+    margin-bottom: 20px;
+">
+    <div style="font-size: 38px;">💊</div>
+    <h1 style="color: white; margin: 8px 0;">
+        PharmaNova
+    </h1>
+    <p style="font-size: 19px; margin: 0;">
+        Learn. Explore. Excel.
+    </p>
+    <p style="color: #C8E7EF; margin: 6px 0 0;">
+        Your pharmacology learning companion.
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
 
 def find_matches(search_text):
     """Search medicines by name, alias, or pharmacological class."""
@@ -167,27 +189,9 @@ def start_new_quiz():
         st.session_state.pop(f"quiz_answer_{index}", None)
 
 
+
 def render_explore_page():
-    st.markdown("""
-<div style="
-    background: linear-gradient(120deg, #102F50, #087E8B);
-    padding: 30px;
-    border-radius: 18px;
-    color: white;
-    margin-bottom: 24px;
-">
-    <div style="font-size: 42px;">💊</div>
-    <h1 style="color: white; margin: 8px 0; padding:0;">
-        PharmaNova
-    </h1>
-    <p style="font-size: 17px; margin: 0;">
-        Learn. Explore. Excel.
-    </p>
-    <p style="color: #C8E7EF; margin-bottom: 0;">
-        Your pharmacology learning companion.
-    </p>
-</div>
-""", unsafe_allow_html=True)
+
     st.markdown(
         '<div class="safety-note"><strong>Educational resource only.</strong> '
         "This app is not a medical advice tool. It does not provide "
@@ -195,111 +199,118 @@ def render_explore_page():
         unsafe_allow_html=True,
     )
 
-    # A date-seeded generator picks a random medicine but keeps it stable
-    
-# DAILY PHARMACOLOGY LAB
-daily_drug = random.Random(date.today().isoformat()).choice(DRUGS)
+    # DAILY PHARMACOLOGY LAB
+    daily_drug = random.Random(
+        date.today().isoformat()
+    ).choice(DRUGS)
 
-recall_key = f"daily_recall_{daily_drug['generic_name']}"
+    recall_key = f"daily_recall_{daily_drug['generic_name']}"
 
-with st.container(border=True):
+    with st.container(border=True):
 
-    st.markdown("""
-    <div style="
-        background: linear-gradient(120deg, #102F50, #087E8B);
-        padding: 22px;
-        border-radius: 14px;
-        color: white;
-    ">
-        <div style="font-size: 13px; letter-spacing: 2px;">
-            ✦ PHARMANOVA DAILY LEARNING
+        st.markdown("""
+        <div style="
+            background: linear-gradient(120deg, #F1EAFE, #FFF1D6);
+            padding: 20px;
+            border-radius: 14px;
+            border-left: 5px solid #7952B3;
+        ">
+            <div style="
+                color: #7952B3;
+                font-size: 12px;
+                font-weight: bold;
+                letter-spacing: 2px;
+            ">
+                ✦ DAILY LEARNING FEATURE
+            </div>
+            <h2 style="color: #493078; margin: 8px 0;">
+                Daily Pharmacology Lab
+            </h2>
+            <p style="color: #604D83; margin: 0;">
+                One medicine. Four ways to learn.
+            </p>
         </div>
-        <h2 style="color: white; margin-bottom: 4px;">
-            Daily Pharmacology Lab
-        </h2>
-        <p style="margin: 0; color: #D5F0F2;">
-            One medicine. Four ways to learn.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
 
-    st.caption(f"📅 {date.today():%A, %B %d}")
+        st.caption(f"📅 {date.today():%A, %B %d}")
 
-    st.title(f"💊 {daily_drug['generic_name']}")
-    st.markdown(f"**{daily_drug['class_name']}**")
+        st.subheader(f"💊 {daily_drug['generic_name']}")
+        st.markdown(f"**{daily_drug['class_name']}**")
 
-    st.divider()
+        st.divider()
 
-    mechanism_tab, uses_tab, safety_tab, recall_tab = st.tabs([
-        "🧬 Mechanism",
-        "🎯 Uses",
-        "⚠️ Safety",
-        "🧠 Recall"
-    ])
+        mechanism_tab, uses_tab, safety_tab, recall_tab = st.tabs([
+            "🧬 Mechanism",
+            "🎯 Uses",
+            "⚠️ Safety",
+            "🧠 Recall"
+        ])
 
-    with mechanism_tab:
-        st.markdown("### How does it work?")
-        st.write(daily_drug["mechanism"])
+        with mechanism_tab:
+            st.markdown("### How does it work?")
+            st.write(daily_drug["mechanism"])
 
-        st.markdown("### Clinical Pearl")
-        st.info(daily_drug["clinical_pearls"][0])
+            st.markdown("### Clinical Pearl")
+            st.info(daily_drug["clinical_pearls"][0])
 
-    with uses_tab:
-        st.markdown("### Therapeutic Uses")
-        render_bullet_list(daily_drug["therapeutic_uses"])
+        with uses_tab:
+            st.markdown("### Therapeutic Uses")
+            render_bullet_list(daily_drug["therapeutic_uses"])
 
-    with safety_tab:
-        st.markdown("### Adverse Effects")
-        render_bullet_list(daily_drug["adverse_effects"])
+        with safety_tab:
+            st.markdown("### Adverse Effects")
+            render_bullet_list(daily_drug["adverse_effects"])
 
-        st.markdown("### Important Precautions")
-        render_bullet_list(daily_drug["precautions"])
+            st.markdown("### Important Precautions")
+            render_bullet_list(daily_drug["precautions"])
 
-    with recall_tab:
-        st.markdown("### Test your understanding")
+        with recall_tab:
+            st.markdown("### Test your understanding")
 
-        st.write(
-            "Before revealing the answer, try explaining "
-            "the mechanism of action in your own words."
-        )
+            st.write(
+                "Try explaining the mechanism of action "
+                "in your own words before revealing the answer."
+            )
 
-        revealed = st.session_state.get(recall_key, False)
+            revealed = st.session_state.get(recall_key, False)
+
+            if st.button(
+                "Hide answer" if revealed else "Reveal mechanism",
+                key=f"daily_reveal_{daily_drug['generic_name']}",
+                use_container_width=True
+            ):
+                st.session_state[recall_key] = not revealed
+                st.rerun()
+
+            if st.session_state.get(recall_key, False):
+                st.success(daily_drug["mechanism"])
+            else:
+                st.caption("🔒 Answer hidden. Try recalling it first.")
+
+        st.divider()
 
         if st.button(
-            "Hide answer" if revealed else "Reveal mechanism",
-            key=f"daily_reveal_{daily_drug['generic_name']}",
+            "Explore complete medicine profile →",
+            key="daily_drug_button",
             use_container_width=True
         ):
-            st.session_state[recall_key] = not revealed
+            st.session_state.drug_search = daily_drug["generic_name"]
             st.rerun()
 
-        if st.session_state.get(recall_key, False):
-            st.success(daily_drug["mechanism"])
-        else:
-            st.caption("🔒 Answer hidden. Try recalling it first.")
+    # MEDICINE LIBRARY — OUTSIDE THE DAILY LAB CARD
+    st.markdown("### 🔎 Medicine Library")
 
-    st.divider()
-
-    if st.button(
-        "Explore complete medicine profile →",
-        key="daily_drug_button",
-        use_container_width=True
-    ):
-        st.session_state.drug_search = daily_drug["generic_name"]
-        st.rerun()
-
-
-    st.markdown("### Search the medicine library")
     search_text = st.text_input(
-        "Search by generic name",
+        "Search by medicine name or pharmacological class",
         placeholder="Try metformin or salbutamol",
         key="drug_search",
     )
+
     matches = find_matches(search_text)
 
     if not matches:
         st.info("No matching medicines. Try another generic name.")
-        
+        return
 
     selected_name = st.selectbox(
         "Matching medicines",
@@ -307,16 +318,22 @@ with st.container(border=True):
         index=0 if len(matches) == 1 else None,
         placeholder="Choose a medicine",
     )
+
     if selected_name:
         selected_drug = next(
-            drug for drug in matches if drug["generic_name"] == selected_name
+            drug for drug in matches
+            if drug["generic_name"] == selected_name
         )
+
         with st.container(border=True):
             render_drug_details(selected_drug)
+
     else:
         st.caption(
-            f"{len(matches)} medicine(s) available. Keep typing to narrow the list."
+            f"{len(matches)} medicine(s) available. "
+            "Keep typing to narrow the list."
         )
+
 
 
 
