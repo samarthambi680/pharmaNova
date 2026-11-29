@@ -60,9 +60,11 @@ st.markdown(
 )
 
 
+
 def find_matches(search_text):
-    """Return drugs whose generic name or common generic synonym matches."""
+    """Search medicines by name, alias, or pharmacological class."""
     query = search_text.strip().casefold()
+
     if not query:
         return DRUGS
 
@@ -71,7 +73,9 @@ def find_matches(search_text):
         for drug in DRUGS
         if query in drug["generic_name"].casefold()
         or any(query in alias.casefold() for alias in drug["aliases"])
+        or query in drug["class_name"].casefold()
     ]
+
 
 
 def render_bullet_list(items):
