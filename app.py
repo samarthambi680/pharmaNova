@@ -171,7 +171,7 @@ def render_explore_page():
     st.markdown("""
 <div style="
     background: linear-gradient(120deg, #102F50, #087E8B);
-    padding: 16px;
+    padding: 30px;
     border-radius: 18px;
     color: white;
     margin-bottom: 24px;
