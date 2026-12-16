@@ -117,13 +117,12 @@ def assistant_dialog():
             st.markdown(question)
 
         with st.chat_message("assistant"):
-
             with st.spinner("Thinking..."):
                 try:
                     answer = generate_gemini_answer(
                         st.session_state.pharma_ai_messages
                     )
-                except Exception:
+                except Exception as error:
                     st.error(
                         "Gemini couldn't respond. Check your API key, "
                         "model access, quota and deployment logs."
@@ -138,16 +137,17 @@ def assistant_dialog():
         })
 
     if st.button("Clear conversation"):
-    st.session_state.pharma_ai_messages = [
-        {
-            "role": "assistant",
-            "content": (
-                "Hello! I'm PharmaNova AI. Ask me about "
-                "medicines in our information library. 💊"
-            )
-        }
-    ]
-    st.rerun()
+        st.session_state.pharma_ai_messages = [
+            {
+                "role": "assistant",
+                "content": (
+                    "Hello! I'm PharmaNova AI. Ask me about "
+                    "medicines in our information library. 💊"
+                )
+            }
+        ]
+        st.rerun()
+
 
 def render_floating_assistant():
 
