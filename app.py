@@ -5,6 +5,8 @@ import random
 
 import streamlit as st
 
+from chatbot import render_chatbot_page
+
 from drug_data import DRUGS
 
 
@@ -479,7 +481,7 @@ def render_about_page():
 
 page = st.radio(
     "Main navigation",
-    ["Explore", "Flashcards", "Quiz", "About"],
+    ["Explore", "Flashcards", "Quiz", "Assistant", "About"],
     horizontal=True,
     label_visibility="collapsed",
 )
@@ -490,6 +492,8 @@ elif page == "Flashcards":
     render_flashcards_page()
 elif page == "Quiz":
     render_quiz_page()
+elif page == "Assistant":
+    render_chatbot_page()
 else:
     render_about_page()
     st.divider()
