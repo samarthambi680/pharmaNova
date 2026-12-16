@@ -138,9 +138,16 @@ def assistant_dialog():
         })
 
     if st.button("Clear conversation"):
-        st.session_state.pharma_ai_messages = []
-        st.rerun()
-
+    st.session_state.pharma_ai_messages = [
+        {
+            "role": "assistant",
+            "content": (
+                "Hello! I'm PharmaNova AI. Ask me about "
+                "medicines in our information library. 💊"
+            )
+        }
+    ]
+    st.rerun()
 
 def render_floating_assistant():
 
