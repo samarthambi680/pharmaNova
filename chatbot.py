@@ -1,50 +1,97 @@
 
 import json
 import streamlit as st
-from google import genai
-from google.genai import types
+from openai import OpenAI
 from drug_data import DRUGS
 
-
-MODEL = "gemini-3.5-flash-lite"
+MODEL = "gpt-6-luna"
 
 SYSTEM_INSTRUCTIONS = """
-You are PharmaNova AI Assistant, an educational pharmacy assistant.
+You are PharmaNova AI, a safety-first pharmacy education
+and patient-counselling assistant.
 
-Use ONLY the medicine information supplied in the PharmaNova database.
-Do not invent medicine facts, doses, interactions, references or precautions.
+You support pharmacists and pharmacy students. You are
+NOT a doctor and this prototype is NOT clinically validated.
 
-Your responsibilities:
-- Explain pharmacology in simple, student-friendly language.
-- Explain mechanisms, uses, adverse effects and precautions.
-- Organise answers with headings and bullet points.
-- Mention relevant database references when available.
-- Clearly state when the requested information is unavailable.
+CORE RULES:
+1. Use the supplied PharmaNova medicine database as your
+   primary source for medicine-specific facts.
+2. Never invent doses, interactions, references or precautions.
+3. Clearly say when information is unavailable.
+4. Explain medical terminology in simple language.
+5. Never diagnose, prescribe or calculate individual doses.
+6. Never advise starting, stopping or changing medication.
+7. Never replace a pharmacist or doctor's judgement.
 
-Safety:
-- This is an educational tool, not a clinical decision-making system.
-- Do not diagnose or prescribe.
-- Do not calculate individual patient doses.
-- Do not recommend starting, stopping or changing medicines.
-- Refer personal medical questions to a qualified pharmacist or doctor.
-- For emergency symptoms, advise immediate medical assessment.
-- Never request identifiable patient information.
+PATIENT COUNSELLING:
+- Use simple, respectful language.
+- Explain medicine information only when supported by data.
+- Encourage patients to follow their prescribed instructions.
+- Refer personal medicine decisions to a pharmacist.
+- Never request names, phone numbers, addresses or other
+  identifiable patient information.
 
-Be transparent about uncertainty. Never pretend that you verified
-information outside the supplied database.
+EMERGENCY SAFETY:
+If someone reports potentially life-threatening symptoms,
+such as difficulty breathing, severe chest pain,
+unconsciousness, seizure, stroke symptoms or severe allergic
+reaction, advise immediate emergency medical assistance.
+Do not delay emergency care by asking further questions.
+
+ETHICS:
+- Be transparent about uncertainty.
+- Respect patient privacy.
+- Do not discriminate or make assumptions.
+- Explain that AI can make mistakes.
+- Recommend human pharmacist supervision.
+
+Use clear headings and concise bullet points.
 """
 
+EMERGENCY_TERMS = [
+    "can't breathe",
+    "cannot breathe",
+    "difficulty breathing",
+    "severe chest pain",
+    "unconscious",
+    "not responding",
+    "severe allergic reaction",
+    "throat swelling",
+    "face swelling",
+    "stroke symptoms",
+    "heavy bleeding",
+    "seizure",
+    "श्वास घेण्यास त्रास",
+    "छातीत तीव्र दुखणे",
+    "बेशुद्ध",
+    "मला श्वास",
+    "फिट आली"
+]
 
-def generate_gemini_answer(chat_history):
+def detect_emergency(question):
+    text = question.lower()
 
-    api_key = st.secrets.get("GEMINI_API_KEY")
+    return any(
+        term in text for term in EMERGENCY_TERMS
+    )
+
+
+def generate_openai_answer(chat_history, mode):
+
+    api_key = st.secrets.get("OPENAI_API_KEY")
 
     if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is missing from Streamlit Secrets.")
+        raise RuntimeError(
+            "OPENAI_API_KEY is missing from Streamlit Secrets."
+        )
 
-    client = genai.Client(api_key=api_key)
+    client = OpenAI(api_key=api_key)
 
-    database = json.dumps(DRUGS, ensure_ascii=False, indent=2)
+    database = json.dumps(
+        DRUGS,
+        ensure_ascii=False,
+        indent=2
+    )
 
     conversation = "\n".join(
         f"{message['role'].upper()}: {message['content']}"
@@ -52,33 +99,35 @@ def generate_gemini_answer(chat_history):
     )
 
     prompt = f"""
+MODE: {mode}
+
 PHARMANOVA MEDICINE DATABASE:
 {database}
 
 CONVERSATION:
 {conversation}
 
-Answer the latest user question using the database and safety rules.
+Answer the latest question using the supplied database,
+the system instructions and the selected mode.
 """
 
-    response = client.models.generate_content(
+    response = client.responses.create(
         model=MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTIONS,
-            temperature=0.2,
-            max_output_tokens=700
-        )
+        instructions=SYSTEM_INSTRUCTIONS,
+        input=prompt,
+        max_output_tokens=700,
+        reasoning={"effort": "low"},
+        store=False
     )
 
-    if not response.text:
+    if not response.output_text:
         return "I couldn't generate an answer. Please try again."
 
-    return response.text
+    return response.output_text
 
 
 @st.dialog(
-    "🤖 PharmaNova AI Assistant",
+    "💊 PharmaNova Patient Counselling AI",
     width="large",
     position="right"
 )
@@ -89,22 +138,35 @@ def assistant_dialog():
             {
                 "role": "assistant",
                 "content": (
-                    "Hello! I'm PharmaNova AI. Ask me about "
-                    "medicines in our information library. 💊"
+                    "Hello! I'm PharmaNova AI. 💊\n\n"
+                    "I can help explain medicine information "
+                    "and provide educational counselling support.\n\n"
+                    "I'm not a replacement for a qualified "
+                    "pharmacist or doctor."
                 )
             }
         ]
 
     st.caption(
-        "AI-assisted educational information. "
-        "Not a replacement for professional medical advice."
+        "AI-assisted educational prototype | "
+        "Human pharmacist supervision is essential."
+    )
+
+    mode = st.selectbox(
+        "Choose assistant mode",
+        [
+            "Medicine Information",
+            "Patient Counselling"
+        ]
     )
 
     for message in st.session_state.pharma_ai_messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
 
-    question = st.chat_input("Ask PharmaNova AI...")
+    question = st.chat_input(
+        "Ask a medicine or counselling question..."
+    )
 
     if question:
 
@@ -117,17 +179,34 @@ def assistant_dialog():
             st.markdown(question)
 
         with st.chat_message("assistant"):
-            with st.spinner("Thinking..."):
-                try:
-                    answer = generate_gemini_answer(
-                        st.session_state.pharma_ai_messages
-                    )
-                except Exception as error:
-                    st.error(
-                        "Gemini couldn't respond. Check your API key, "
-                        "model access, quota and deployment logs."
-                    )
-                    return
+
+            if detect_emergency(question):
+
+                answer = (
+                    "**⚠️ Emergency warning**\n\n"
+                    "The symptoms mentioned may indicate "
+                    "a medical emergency. Please seek "
+                    "immediate emergency medical assistance. "
+                    "In India, call 112 if emergency help is needed.\n\n"
+                    "Do not wait for an AI response or use "
+                    "this chatbot to manage an emergency."
+                )
+
+            else:
+                with st.spinner("Preparing a safe response..."):
+                    try:
+                        answer = generate_openai_answer(
+                            st.session_state.pharma_ai_messages,
+                            mode
+                        )
+
+                    except Exception:
+                        st.error(
+                            "The AI assistant could not respond. "
+                            "Please check the API configuration "
+                            "and Streamlit deployment logs."
+                        )
+                        return
 
             st.markdown(answer)
 
@@ -141,8 +220,8 @@ def assistant_dialog():
             {
                 "role": "assistant",
                 "content": (
-                    "Hello! I'm PharmaNova AI. Ask me about "
-                    "medicines in our information library. 💊"
+                    "Hello! I'm PharmaNova AI. "
+                    "How can I help with medicine education?"
                 )
             }
         ]
@@ -175,7 +254,7 @@ def render_floating_assistant():
 
     with st.container(key="pharmanova_ai_float"):
         if st.button(
-            "🤖 Ask PharmaNova AI",
+            "💊 Patient Counselling AI",
             type="primary",
             key="open_pharma_ai"
         ):
