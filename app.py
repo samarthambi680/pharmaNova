@@ -5,7 +5,7 @@ import random
 
 import streamlit as st
 
-from chatbot import render_chatbot_page
+from chatbot import render_floating_assistant
 
 from drug_data import DRUGS
 
@@ -481,7 +481,7 @@ def render_about_page():
 
 page = st.radio(
     "Main navigation",
-    ["Explore", "Flashcards", "Quiz", "Assistant", "About"],
+    ["Explore", "Flashcards", "Quiz", "About"],
     horizontal=True,
     label_visibility="collapsed",
 )
@@ -492,8 +492,6 @@ elif page == "Flashcards":
     render_flashcards_page()
 elif page == "Quiz":
     render_quiz_page()
-elif page == "Assistant":
-    render_chatbot_page()
 else:
     render_about_page()
     st.divider()
@@ -508,3 +506,5 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+# Display floating AI assistant on every page
+render_floating_assistant()
