@@ -506,5 +506,5 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
-# Display floating AI assistant on every page
+
 render_floating_assistant()
