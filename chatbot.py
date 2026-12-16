@@ -136,7 +136,7 @@ def assistant_dialog():
             "content": answer
         })
 
-        if st.button("Clear conversation"):
+        if  st.button("Clear conversation"):
         st.session_state.pharma_ai_messages = [
             {
                 "role": "assistant",
