@@ -216,8 +216,6 @@ def assistant_dialog():
             "content": answer
         })
 
-    if st.button("Clear conversation"):
-
     # Quick feedback after chatbot response
     if "pharma_feedback_choice" not in st.session_state:
         st.session_state.pharma_feedback_choice = None
@@ -253,7 +251,7 @@ def assistant_dialog():
 
         else:
             st.info("Thank you for helping us improve PharmaNova! 💊")
-
+    if st.button("Clear conversation"):
         st.session_state.pharma_ai_messages = [
             {
                 "role": "assistant",
