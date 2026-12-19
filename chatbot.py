@@ -76,6 +76,7 @@ def detect_emergency(question):
     )
 
 
+
 def generate_openai_answer(chat_history, mode):
 
     api_key = st.secrets.get("GROQ_API_KEY")
@@ -85,10 +86,10 @@ def generate_openai_answer(chat_history, mode):
             "GROQ_API_KEY is missing from Streamlit Secrets."
         )
 
-client = OpenAI(
-    api_key=api_key,
-    base_url="https://api.groq.com/openai/v1"
-)
+    client = OpenAI(
+        api_key=api_key,
+        base_url="https://api.groq.com/openai/v1"
+    )
 
     database = json.dumps(
         DRUGS,
@@ -120,13 +121,13 @@ the system instructions and the selected mode.
         input=prompt,
         max_output_tokens=700,
         reasoning={"effort": "low"},
-        store=False
     )
 
     if not response.output_text:
         return "I couldn't generate an answer. Please try again."
 
     return response.output_text
+
 
 
 @st.dialog(
