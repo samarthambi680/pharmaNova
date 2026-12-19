@@ -239,12 +239,12 @@ def assistant_dialog():
             with col1:
                 if st.button("👍 Yes", key="feedback_yes"):
                     st.session_state.pharma_feedback_choice = "yes"
-                    st.rerun()
+                    st.rerun(scope="fragment")
 
             with col2:
                 if st.button("👎 No", key="feedback_no"):
                     st.session_state.pharma_feedback_choice = "no"
-                    st.rerun()
+                    st.rerun(scope="fragment")
 
         elif st.session_state.pharma_feedback_choice == "yes":
             st.success("Thank you! 😊 Please share your experience.")
