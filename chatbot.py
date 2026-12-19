@@ -170,6 +170,7 @@ def assistant_dialog():
 
     if question:
 
+        st.session_state.pharma_feedback_choice = None
         st.session_state.pharma_ai_messages.append({
             "role": "user",
             "content": question
@@ -216,6 +217,43 @@ def assistant_dialog():
         })
 
     if st.button("Clear conversation"):
+
+    # Quick feedback after chatbot response
+    if "pharma_feedback_choice" not in st.session_state:
+        st.session_state.pharma_feedback_choice = None
+
+    has_answer = (
+        len(st.session_state.pharma_ai_messages) > 1
+        and st.session_state.pharma_ai_messages[-1]["role"] == "assistant"
+    )
+
+    if has_answer:
+        st.divider()
+        st.markdown("### 💬 Are you satisfied with this answer?")
+
+        if st.session_state.pharma_feedback_choice is None:
+            col1, col2 = st.columns(2)
+
+            with col1:
+                if st.button("👍 Yes", key="feedback_yes"):
+                    st.session_state.pharma_feedback_choice = "yes"
+                    st.rerun()
+
+            with col2:
+                if st.button("👎 No", key="feedback_no"):
+                    st.session_state.pharma_feedback_choice = "no"
+                    st.rerun()
+
+        elif st.session_state.pharma_feedback_choice == "yes":
+            st.success("Thank you! 😊 Please share your experience.")
+            st.link_button(
+                "📝 Give Feedback",
+                "https://forms.gle/5zKDRafRm6avJxks6"
+            )
+
+        else:
+            st.info("Thank you for helping us improve PharmaNova! 💊")
+
         st.session_state.pharma_ai_messages = [
             {
                 "role": "assistant",
