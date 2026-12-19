@@ -168,7 +168,7 @@ def assistant_dialog():
         "Ask a medicine or counselling question..."
     )
 
-    if question:
+     if question:
 
         st.session_state.pharma_feedback_choice = None
         st.session_state.pharma_ai_messages.append({
