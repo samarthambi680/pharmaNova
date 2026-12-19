@@ -4,7 +4,7 @@ import streamlit as st
 from openai import OpenAI
 from drug_data import DRUGS
 
-MODEL = "gpt-6-luna"
+MODEL = "openai/gpt-oss-20b"
 
 SYSTEM_INSTRUCTIONS = """
 You are PharmaNova AI, a safety-first pharmacy education
@@ -78,14 +78,17 @@ def detect_emergency(question):
 
 def generate_openai_answer(chat_history, mode):
 
-    api_key = st.secrets.get("OPENAI_API_KEY")
+    api_key = st.secrets.get("GROQ_API_KEY")
 
     if not api_key:
         raise RuntimeError(
-            "OPENAI_API_KEY is missing from Streamlit Secrets."
+            "GROQ_API_KEY is missing from Streamlit Secrets."
         )
 
-    client = OpenAI(api_key=api_key)
+client = OpenAI(
+    api_key=api_key,
+    base_url="https://api.groq.com/openai/v1"
+)
 
     database = json.dumps(
         DRUGS,
